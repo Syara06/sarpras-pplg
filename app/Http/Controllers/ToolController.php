@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Tool;
+use App\Models\Category;
+use Illuminate\Http\Request;
+
+class ToolController extends Controller
+{
+    /**
+     * Display a listing of all tools.
+     */
+    public function index()
+    {
+        $tools = Tool::with('category')->get();
+        return view('admin.tools.index', [
+            'tools' => $tools,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new tool.
+     */
+    public function create()
+    {
+        $categories = Category::all();
+        return view('admin.tools.create', compact('categories'));
+    }
+
+    /**
+     * Store a newly created tool in database.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|unique:tools,code',
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'stock' => 'required|integer|min:0',
+            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'description' => 'nullable|string',
+        ]);
+
+        Tool::create($validated);
+
+        return redirect()->route('admin.tools.index')->with('success', 'Alat berhasil ditambahkan!');
+    }
+
+    /**
+     * Display the specified tool.
+     */
+    public function show(Tool $tool)
+    {
+        return view('admin.tools.show', ['tool' => $tool]);
+    }
+
+    /**
+     * Show the form for editing the specified tool.
+     */
+    public function edit(Tool $tool)
+    {
+        $categories = Category::all();
+        return view('admin.tools.edit', compact('tool', 'categories'));
+    }
+
+    /**
+     * Update the specified tool in database.
+     */
+    public function update(Request $request, Tool $tool)
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|unique:tools,code,' . $tool->id,
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'stock' => 'required|integer|min:0',
+            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'description' => 'nullable|string',
+        ]);
+
+        $tool->update($validated);
+
+        return redirect()->route('admin.tools.index')->with('success', 'Alat berhasil diperbarui!');
+    }
+
+    /**
+     * Remove the specified tool from database.
+     */
+    public function destroy(Tool $tool)
+    {
+        $tool->delete();
+        return redirect()->route('admin.tools.index')->with('success', 'Alat berhasil dihapus!');
+    }
+}

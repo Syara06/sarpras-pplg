@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Peminjaman - {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar Component -->
+        @include('components.sidebar')
+
+        <!-- Main Content -->
+        <main class="ml-64 flex-1 overflow-auto">
+            <!-- Top Bar -->
+            <div class="bg-white border-b border-gray-200">
+                <div class="px-8 py-6 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Manajemen Peminjaman</h1>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
+                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                            {{ substr(Auth::user()->name, 0, 1) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-8">
+                <!-- Action Buttons -->
+                <div class="mb-6 flex justify-between items-center">
+                    <div></div>
+                    <a href="{{ route('admin.peminjaman.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium">
+                        + Tambah Peminjaman
+                    </a>
+                </div>
+
+                <!-- Success Alert -->
+                @if($message = Session::get('success'))
+                    <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+                        {{ $message }}
+                    </div>
+                @endif
+
+                <!-- Table Card -->
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">No</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Peminjam</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Alat</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tgl Pinjam</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tgl Kembali Plan</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            @forelse($peminjaman as $key => $item)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $key + 1 }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">{{ $item->user->name }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900">{{ $item->alat->name }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $item->tgl_pinjam->format('d/m/Y') }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">{{ $item->tgl_kembali_direncanakan->format('d/m/Y') }}</td>
+                                    <td class="px-6 py-4 text-sm">
+                                        @switch($item->status_peminjaman)
+                                            @case('pending')
+                                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-semibold">Pending</span>
+                                                @break
+                                            @case('active')
+                                                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-semibold">Active</span>
+                                                @break
+                                            @case('overdue')
+                                                <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-semibold">Overdue</span>
+                                                @break
+                                            @case('returned')
+                                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">Returned</span>
+                                                @break
+                                        @endswitch
+                                    </td>
+                                    <td class="px-6 py-4 text-sm flex gap-2">
+                                        <a href="{{ route('admin.peminjaman.edit', $item) }}" class="text-blue-600 hover:text-blue-900 font-medium">Edit</a>
+                                        <form action="{{ route('admin.peminjaman.destroy', $item) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-900 font-medium">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                                        <p class="mb-3">Belum ada data peminjaman</p>
+                                        <a href="{{ route('admin.peminjaman.create') }}" class="text-blue-600 hover:text-blue-900 font-medium">Tambah Data Peminjaman Pertama</a>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
