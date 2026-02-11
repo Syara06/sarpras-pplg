@@ -6,7 +6,7 @@
     <title>Manajemen Peminjaman - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50">
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar Component -->
         @include('components.sidebar')
@@ -14,14 +14,14 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-white border-b border-gray-200">
+            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900">Manajemen Peminjaman</h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-white font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -33,7 +33,7 @@
                 <!-- Action Buttons -->
                 <div class="mb-6 flex justify-between items-center">
                     <div></div>
-                    <a href="{{ route('admin.peminjaman.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium">
+                    <a href="{{ route('admin.peminjaman.create') }}" class="bg-purple-400 text-white px-6 py-2 rounded-lg hover:bg-purple-500 transition font-medium">
                         + Tambah Peminjaman
                     </a>
                 </div>
@@ -48,15 +48,15 @@
                 <!-- Table Card -->
                 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
                     <table class="w-full">
-                        <thead class="bg-gray-50 border-b border-gray-200">
+                        <thead class="bg-purple-100 border-b border-purple-200">
                             <tr>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">No</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Peminjam</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Alat</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tgl Pinjam</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tgl Kembali Plan</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
-                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Aksi</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">No</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Peminjam</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Alat</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Tgl Pinjam</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Tgl Kembali Plan</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Status</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-purple-700">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">

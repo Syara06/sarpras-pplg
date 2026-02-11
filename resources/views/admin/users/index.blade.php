@@ -6,7 +6,7 @@
     <title>Manajemen User - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50">
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar Component -->
         @include('components.sidebar')
@@ -14,14 +14,14 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-white border-b border-gray-200">
+            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900">Manajemen User</h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-white font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -50,7 +50,7 @@
                 <!-- Header with Add Button -->
                 <div class="mb-6 flex justify-between items-center">
                     <h2 class="text-2xl font-bold text-gray-900">Daftar User</h2>
-                    <a href="{{ route('admin.users.create') }}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2">
+                    <a href="{{ route('admin.users.create') }}" class="px-6 py-2 bg-purple-400 text-white rounded-lg hover:bg-purple-500 transition font-medium flex items-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
@@ -63,14 +63,14 @@
                     @if($users->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-gray-100 border-b border-gray-200">
+                                <thead class="bg-purple-100 border-b border-purple-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Nama</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Email</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bergabung</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Aksi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">ID</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Email</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Status</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Role</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
@@ -86,11 +86,25 @@
                                                     <span class="px-3 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Unverified</span>
                                                 @endif
                                             </td>
-                                            <td class="px-8 py-4 text-sm text-gray-600">{{ $user->created_at->format('d M Y') }}</td>
+                                            <td class="px-8 py-4 text-sm">
+                                                @switch($user->role)
+                                                    @case('admin')
+                                                        <span class="px-3 py-1 text-xs font-semibold text-purple-700 bg-purple-100 rounded-full">Admin</span>
+                                                        @break
+                                                    @case('petugas')
+                                                        <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Petugas</span>
+                                                        @break
+                                                    @case('peminjam')
+                                                        <span class="px-3 py-1 text-xs font-semibold text-pink-700 bg-pink-100 rounded-full">Peminjam</span>
+                                                        @break
+                                                    @default
+                                                        <span class="px-3 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-full">{{ ucfirst($user->role) }}</span>
+                                                @endswitch
+                                            </td>
                                             <td class="px-8 py-4 text-sm">
                                                 <div class="flex gap-2">
                                                     <!-- View Button -->
-                                                    <a href="{{ route('admin.users.show', $user->id) }}" class="px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-xs font-semibold" title="Lihat">
+                                                    <a href="{{ route('admin.users.show', $user->id) }}" class="px-3 py-1 bg-blue-200 text-blue-700 rounded hover:bg-blue-300 transition text-xs font-semibold" title="Lihat">
                                                         <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -127,7 +141,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
                             </svg>
                             <p class="text-gray-600 text-sm mb-4">Tidak ada user ditemukan</p>
-                            <a href="{{ route('admin.users.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-block">
+                            <a href="{{ route('admin.users.create') }}" class="px-4 py-2 bg-purple-400 text-white rounded-lg hover:bg-purple-500 transition inline-block">
                                 Tambah User Pertama
                             </a>
                         </div>

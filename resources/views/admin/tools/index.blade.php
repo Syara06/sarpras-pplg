@@ -6,7 +6,7 @@
     <title>Manajemen Alat - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50">
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar Component -->
         @include('components.sidebar')
@@ -14,14 +14,14 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-white border-b border-gray-200">
+            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900">Manajemen Alat</h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-white font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -50,7 +50,7 @@
                 <!-- Header with Add Button -->
                 <div class="mb-6 flex justify-between items-center">
                     <h2 class="text-2xl font-bold text-gray-900">Tabel Data Alat</h2>
-                    <a href="{{ route('admin.tools.create') }}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2">
+                    <a href="{{ route('admin.tools.create') }}" class="px-6 py-2 bg-purple-400 text-white rounded-lg hover:bg-purple-500 transition font-medium flex items-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
@@ -63,15 +63,15 @@
                     @if($tools->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-gray-100 border-b border-gray-200">
+                                <thead class="bg-purple-100 border-b border-purple-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">No</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Kode Alat</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Nama Alat</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Kategori</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Stok</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Kondisi</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Aksi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">No</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kode Alat</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama Alat</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kategori</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kondisi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">

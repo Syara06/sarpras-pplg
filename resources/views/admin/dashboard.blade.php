@@ -6,7 +6,7 @@
     <title>Admin Dashboard - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50">
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar Component -->
         @include('components.sidebar')
@@ -14,14 +14,14 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-white border-b border-gray-200">
+            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full flex items-center justify-center text-white font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -31,148 +31,78 @@
             <!-- Content Area -->
             <div class="p-8">
                 <!-- Stats Cards -->
-                <div class="grid grid-cols-3 gap-6 mb-8">
-                    <!-- Total Users -->
-                    <div class="bg-white rounded-lg shadow-sm border-l-4 border-blue-500 p-6">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm font-semibold mb-2">Total Users</p>
-                                <p class="text-4xl font-bold text-gray-800">{{ $totalUsers }}</p>
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                    <!-- Total Alat -->
+                    <div class="bg-gradient-to-br from-purple-100 to-purple-50 rounded-lg shadow-sm border-l-4 border-purple-500 p-6">
+                        <div class="flex flex-col justify-between h-full">
+                            <p class="text-purple-700 text-sm font-semibold mb-2">Total Alat</p>
+                            <div class="flex items-end justify-between">
+                                <p class="text-3xl font-bold text-purple-800">{{ $totalAlat }}</p>
+                                <svg class="w-10 h-10 text-purple-300" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M20 7l-8-4-8 4m0 0l-2 1m2-1v10l8 4 8-4V7m-8 4v4"></path>
+                                </svg>
                             </div>
-                            <svg class="w-12 h-12 text-blue-100" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 12a3 3 0 100-6 3 3 0 000 6z"></path>
-                                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm3.657 7.657a4 4 0 11-5.314-5.314 4 4 0 015.314 5.314z"></path>
-                            </svg>
                         </div>
                     </div>
 
-                    <!-- Verified Users -->
-                    <div class="bg-white rounded-lg shadow-sm border-l-4 border-green-500 p-6">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm font-semibold mb-2">Verified Users</p>
-                                <p class="text-4xl font-bold text-gray-800">{{ $verifiedUsers }}</p>
+                    <!-- Alat Tersedia -->
+                    <div class="bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg shadow-sm border-l-4 border-blue-400 p-6">
+                        <div class="flex flex-col justify-between h-full">
+                            <p class="text-blue-700 text-sm font-semibold mb-2">Alat Tersedia</p>
+                            <div class="flex items-end justify-between">
+                                <p class="text-3xl font-bold text-blue-800">{{ $alatTersedia }}</p>
+                                <svg class="w-10 h-10 text-blue-300" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
                             </div>
-                            <svg class="w-12 h-12 text-green-100" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
-                            </svg>
                         </div>
                     </div>
 
-                    <!-- Unverified Users -->
-                    <div class="bg-white rounded-lg shadow-sm border-l-4 border-amber-500 p-6">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm font-semibold mb-2">Unverified Users</p>
-                                <p class="text-4xl font-bold text-gray-800">{{ $totalUsers - $verifiedUsers }}</p>
+                    <!-- Alat di Pinjam -->
+                    <div class="bg-gradient-to-br from-pink-100 to-pink-50 rounded-lg shadow-sm border-l-4 border-pink-400 p-6">
+                        <div class="flex flex-col justify-between h-full">
+                            <p class="text-pink-700 text-sm font-semibold mb-2">Alat di Pinjam</p>
+                            <div class="flex items-end justify-between">
+                                <p class="text-3xl font-bold text-pink-800">{{ $alatDiPinjam }}</p>
+                                <svg class="w-10 h-10 text-pink-300" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"></path>
+                                </svg>
                             </div>
-                            <svg class="w-12 h-12 text-amber-100" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"></path>
-                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Barang Rusak -->
+                    <div class="bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-lg shadow-sm border-l-4 border-yellow-400 p-6">
+                        <div class="flex flex-col justify-between h-full">
+                            <p class="text-yellow-700 text-sm font-semibold mb-2">Barang Rusak</p>
+                            <div class="flex items-end justify-between">
+                                <p class="text-3xl font-bold text-yellow-800">{{ $barangRusak }}</p>
+                                <svg class="w-10 h-10 text-yellow-300" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 9v2m0 4v2m0-12a9 9 0 110 18 9 9 0 010-18z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barang Diperbaiki -->
+                    <div class="bg-gradient-to-br from-purple-100 to-pink-50 rounded-lg shadow-sm border-l-4 border-purple-400 p-6">
+                        <div class="flex flex-col justify-between h-full">
+                            <p class="text-purple-700 text-sm font-semibold mb-2">Barang Diperbaiki</p>
+                            <div class="flex items-end justify-between">
+                                <p class="text-3xl font-bold text-purple-800">{{ $barangDiperbaiki }}</p>
+                                <svg class="w-10 h-10 text-purple-300" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Users Table -->
-                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-                    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
-                        <h2 class="text-xl font-bold text-white">Daftar User</h2>
-                    </div>
-
-                    @if($users->count() > 0)
-                        <div class="overflow-x-auto">
-                            <table class="w-full">
-                                <thead class="bg-gray-100 border-b border-gray-200">
-                                    <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Nama</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Email</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bergabung</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-200">
-                                    @foreach($users as $user)
-                                        <tr class="hover:bg-gray-50 transition">
-                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">#{{ $user->id }}</td>
-                                            <td class="px-8 py-4 text-sm text-gray-900">{{ $user->name }}</td>
-                                            <td class="px-8 py-4 text-sm text-gray-600">{{ $user->email }}</td>
-                                            <td class="px-8 py-4 text-sm">
-                                                @if($user->email_verified_at)
-                                                    <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Verified</span>
-                                                @else
-                                                    <span class="px-3 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Unverified</span>
-                                                @endif
-                                            </td>
-                                            <td class="px-8 py-4 text-sm text-gray-600">{{ $user->created_at->format('d M Y') }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <div class="px-8 py-16 text-center">
-                            <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
-                            </svg>
-                            <p class="text-gray-600 text-sm">Tidak ada user ditemukan</p>
-                        </div>
-                    @endif
-                </div>
-
-                <!-- Log Aktivitas -->
-                <div class="mt-8 bg-white rounded-lg shadow-sm overflow-hidden">
-                    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
-                        <h2 class="text-xl font-bold text-white">Log Aktivitas</h2>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full">
-                            <thead class="bg-gray-100 border-b border-gray-200">
-                                <tr>
-                                    <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">User</th>
-                                    <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Aktivitas</th>
-                                    <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Tipe</th>
-                                    <th class="px-8 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Waktu</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                <!-- Sample Activity Data -->
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-8 py-4 text-sm text-gray-900 font-medium">admin</td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Login ke sistem</td>
-                                    <td class="px-8 py-4 text-sm">
-                                        <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Login</span>
-                                    </td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Hari ini @ 10:30</td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-8 py-4 text-sm text-gray-900 font-medium">admin</td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Mengakses dashboard user</td>
-                                    <td class="px-8 py-4 text-sm">
-                                        <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Akses</span>
-                                    </td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Hari ini @ 10:35</td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-8 py-4 text-sm text-gray-900 font-medium">test</td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Mendaftar akun baru</td>
-                                    <td class="px-8 py-4 text-sm">
-                                        <span class="px-3 py-1 text-xs font-semibold text-purple-700 bg-purple-100 rounded-full">Registrasi</span>
-                                    </td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">10 Feb 2026 @ 08:15</td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-8 py-4 text-sm text-gray-900 font-medium">admin</td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Logout dari sistem</td>
-                                    <td class="px-8 py-4 text-sm">
-                                        <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Logout</span>
-                                    </td>
-                                    <td class="px-8 py-4 text-sm text-gray-600">Kemarin @ 17:45</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                <!-- Welcome Message -->
+                <div class="bg-gradient-to-r from-purple-200 via-blue-200 to-pink-200 rounded-lg shadow-sm p-8 text-gray-900">
+                    <h2 class="text-2xl font-bold mb-2 text-gray-800">Selamat Datang, {{ Auth::user()->name }}!</h2>
+                    <p class="text-gray-700">Anda login sebagai Administrator. Kelola seluruh sistem manajemen alat dan peminjaman dari dashboard ini.</p>
                 </div>
             </div>
         </main>
