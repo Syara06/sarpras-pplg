@@ -90,11 +90,11 @@
                                                 <td class="px-8 py-4 text-sm text-gray-600">{{ $item->tgl_kembali_direncanakan->format('d M Y') }}</td>
                                                 <td class="px-8 py-4 text-sm">
                                                     @switch($item->status_peminjaman)
-                                                        @case('pending')
+                                                        @case('belum_disetujui')
                                                             <span class="px-3 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Menunggu</span>
                                                             @break
-                                                        @case('approved')
-                                                            <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Disetujui</span>
+                                                        @case('disetujui')
+                                                            <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Disetujui</span>
                                                             @break
                                                         @case('rejected')
                                                             <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Ditolak</span>

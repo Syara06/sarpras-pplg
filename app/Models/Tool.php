@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Tool extends Model
 {
+    protected $table = 'tools';
     protected $fillable = [
         'code',
         'name',
@@ -19,6 +20,20 @@ class Tool extends Model
     protected $casts = [
         'stock' => 'integer',
     ];
+
+    // Accessor untuk kompatibilitas dengan view yang pakai nama_alat
+    public function getNamaAlatAttribute()
+    {
+        return $this->name;
+    }
+
+    public function getStatusKetersediaanAttribute()
+    {
+        if ($this->stock > 0) {
+            return 'tersedia';
+        }
+        return 'dipinjam';
+    }
 
     /**
      * Get the category for this tool.

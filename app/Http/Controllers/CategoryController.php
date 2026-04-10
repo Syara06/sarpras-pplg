@@ -13,7 +13,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::with('tools')->get();
+        $categories = Category::with('tools')->paginate(15);
         return view('admin.categories.index', compact('categories'));
     }
 
@@ -22,7 +22,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        $tools = Tool::whereNull('category_id')->get();
+        $tools = Tool::with('category')->get();
         return view('admin.categories.create', compact('tools'));
     }
 
@@ -53,11 +53,19 @@ class CategoryController extends Controller
     public function edit(Category $category)
     {
         $assignedTools = $category->tools()->pluck('id')->toArray();
-        $availableTools = Tool::where('category_id', null)
-            ->orWhere('category_id', $category->id)
-            ->get();
+        $availableTools = Tool::with('category')->get();
 
         return view('admin.categories.edit', compact('category', 'availableTools', 'assignedTools'));
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Category $category)
+    {
+        $category->load('tools'); 
+        
+        return view('admin.categories.show', compact('category'));
     }
 
     /**

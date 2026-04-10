@@ -11,7 +11,7 @@ class PeminjamanController extends Controller
 {
     public function index()
     {
-        $peminjaman = Peminjaman::with('user', 'alat')->get();
+        $peminjaman = Peminjaman::with('user', 'alat')->paginate(10);
         return view('admin.peminjaman.index', compact('peminjaman'));
     }
 
@@ -50,7 +50,7 @@ class PeminjamanController extends Controller
             'id_alat' => 'required|exists:tools,id',
             'tgl_pinjam' => 'required|date',
             'tgl_kembali_direncanakan' => 'required|date|after_or_equal:tgl_pinjam',
-            'status_peminjaman' => 'required|in:pending,active,overdue,returned',
+            'status_peminjaman' => 'required|in:belum_disetujui,disetujui,overdue,returned',
         ]);
 
         $peminjaman->update($validated);

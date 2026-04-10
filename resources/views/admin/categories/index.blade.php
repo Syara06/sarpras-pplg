@@ -63,18 +63,18 @@
                     @if($categories->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-purple-100 border-b border-purple-200">
+                                <thead class="bg-blue-100 border-b border-blue-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">No</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">No</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama Kategori</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Jumlah Alat</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aksi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
                                     @foreach($categories as $index => $category)
                                         <tr class="hover:bg-gray-50 transition">
-                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ $index + 1 }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ ($categories->currentPage() - 1) * $categories->perPage() + $loop->iteration }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900">{{ $category->name }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-600">
                                                 <span class="px-3 py-1 text-xs font-semibold text-purple-700 bg-purple-200 rounded-full">
@@ -83,22 +83,31 @@
                                             </td>
                                             <td class="px-8 py-4 text-sm">
                                                 <div class="flex gap-3">
+                                                    <a href="{{ route('admin.categories.show', $category->id) }}" class="px-3 py-1 bg-blue-200 text-blue-700 rounded hover:bg-blue-300 transition text-xs font-semibold" title="Lihat">
+                                                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                        </svg>
+                                                    </a>
+                                                    
                                                     <!-- Edit Button -->
-                                                    <a href="{{ route('admin.categories.edit', $category->id) }}" class="text-amber-600 hover:text-amber-700 transition" title="Edit">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <a href="{{ route('admin.categories.edit', $category->id) }}" class="px-3 py-1 bg-amber-100 text-amber-700 rounded hover:bg-amber-200 transition text-xs font-semibold" title="Edit">
+                                                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                         </svg>
                                                     </a>
 
-                                                    <!-- Delete Button -->
-                                                    <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini?');">
+                                                    <!-- Delete Button with SweetAlert -->
+                                                    <button type="button" onclick="confirmDelete({{ $category->id }}, '{{ $category->name }}')" class="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 transition text-xs font-semibold" title="Hapus">
+                                                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3H4"></path>
+                                                        </svg>
+                                                    </button>
+
+                                                    <!-- Hidden form for delete -->
+                                                    <form id="delete-form-{{ $category->id }}" action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" style="display: none;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-red-600 hover:text-red-700 transition" title="Hapus">
-                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3H4"></path>
-                                                            </svg>
-                                                        </button>
                                                     </form>
                                                 </div>
                                             </td>
@@ -106,6 +115,11 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="px-8 py-4 border-t border-gray-200">
+                            {{ $categories->links() }}
                         </div>
                     @else
                         <div class="px-8 py-16 text-center">
@@ -122,5 +136,43 @@
             </div>
         </main>
     </div>
+    
+    @include('layouts.partials.alerts')
+    @include('layouts.partials.confirm-scripts')
+    
+    <!-- Tambahan script untuk konfirmasi delete dengan nama kategori -->
+    <script>
+    function confirmDelete(id, categoryName) {
+        Swal.fire({
+            title: 'Hapus Kategori?',
+            text: `Apakah Anda yakin ingin menghapus kategori "${categoryName}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            html: `<div class="text-left">
+                    <p class="mb-2">Kategori <strong>"${categoryName}"</strong> akan dihapus secara permanen!</p>
+                    <p class="text-sm text-red-600 mt-3">⚠️ Peringatan: Semua alat yang memiliki kategori ini akan kehilangan kategori!</p>
+                   </div>`
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Tampilkan loading
+                Swal.fire({
+                    title: 'Menghapus...',
+                    text: 'Sedang memproses penghapusan data',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                // Submit form delete
+                document.getElementById('delete-form-' + id).submit();
+            }
+        });
+    }
+    </script>
 </body>
 </html>

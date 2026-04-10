@@ -18,6 +18,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@example.com',
             'email_verified_at' => now(),
             'password' => bcrypt('password123'),
+            'role' => 'admin',
         ]);
 
         User::create([
@@ -25,6 +26,7 @@ class UserSeeder extends Seeder
             'email' => 'test@example.com',
             'email_verified_at' => now(),
             'password' => bcrypt('password123'),
+            'role' => 'peminjam',
         ]);
     }
 }

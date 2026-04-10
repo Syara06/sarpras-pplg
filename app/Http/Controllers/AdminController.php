@@ -21,7 +21,7 @@ class AdminController extends Controller
         $alatTersedia = Tool::where('condition', 'Baik')->sum('stock');
         
         // Alat di Pinjam (peminjaman yang aktif/belum dikembalikan)
-        $alatDiPinjam = Peminjaman::whereIn('status_peminjaman', ['pending', 'active', 'overdue'])->count();
+        $alatDiPinjam = Peminjaman::whereIn('status_peminjaman', ['belum_disetujui', 'disetujui', 'overdue'])->count();
         
         // Barang Rusak
         $barangRusak = Tool::where('condition', 'Rusak')->count();

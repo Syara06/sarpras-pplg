@@ -39,11 +39,11 @@
                     @if(count($activities) > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-purple-100 border-b border-purple-200">
+                                <thead class="bg-blue-100 border-b border-blue-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">User</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">User</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aktivitas</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Tipe</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kategori</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Waktu</th>
                                     </tr>
                                 </thead>
@@ -67,7 +67,17 @@
                                                     {{ $activity['type'] }}
                                                 </span>
                                             </td>
-                                            <td class="px-8 py-4 text-sm text-gray-600">{{ $activity['time'] }}</td>
+                                            {{-- Kolom Waktu yang sudah dirapihkan --}}
+<td class="px-8 py-4 text-sm text-gray-600">
+    <div class="flex flex-col">
+        <span class="font-medium text-gray-900">
+            {{ str_replace('@', ',', $activity['time']) }}
+        </span>
+        <span class="text-xs text-gray-400 uppercase tracking-wider">
+            Waktu Aktivitas
+        </span>
+    </div>
+</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

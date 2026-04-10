@@ -6,7 +6,7 @@
     <title>Tinjau Peminjaman - Petugas</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
+<body class="bg-gradient-to-br from-blue-50 via-blue-50 to-yellow-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar -->
         @include('components.sidebar-petugas')
@@ -14,7 +14,7 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
+            <div class="bg-gradient-to-r from-blue-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6">
                     <h1 class="text-3xl font-bold text-gray-900">Tinjau Peminjaman</h1>
                 </div>
@@ -23,7 +23,7 @@
             <!-- Content Area -->
             <div class="p-8">
                 <!-- Back Button -->
-                <a href="{{ route('petugas.peminjaman.index') }}" class="text-purple-600 hover:text-purple-700 mb-6 inline-flex items-center gap-2">
+                <a href="{{ route('petugas.peminjaman.index') }}" class="text-blue-600 hover:text-blue-700 mb-6 inline-flex items-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                     </svg>
@@ -50,7 +50,7 @@
                                     <p class="text-gray-900">
                                         @switch($peminjaman->user->role)
                                             @case('admin')
-                                                <span class="px-3 py-1 text-xs font-semibold text-purple-700 bg-purple-100 rounded-full">Admin</span>
+                                                <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Admin</span>
                                                 @break
                                             @case('petugas')
                                                 <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Petugas</span>
@@ -65,8 +65,8 @@
                         </div>
 
                         <!-- Tool Details -->
-                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border border-purple-200">
-                            <h3 class="text-lg font-bold text-purple-700 mb-4">Informasi Alat</h3>
+                        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-6 border border-yellow-200">
+                            <h3 class="text-lg font-bold text-yellow-800 mb-4">Informasi Alat</h3>
                             <div class="space-y-3">
                                 <div>
                                     <label class="text-sm font-semibold text-gray-700">Nama Alat</label>
@@ -106,6 +106,14 @@
                             <label class="text-sm font-semibold text-gray-700">Tanggal Kembali Direncanakan</label>
                             <p class="text-gray-900 text-lg font-medium">{{ $peminjaman->tgl_kembali_direncanakan->format('d M Y') }}</p>
                         </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Jumlah</label>
+                            <p class="text-gray-900 text-lg font-medium">{{ $peminjaman->qty }} unit</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Tujuan Peminjaman</label>
+                            <p class="text-gray-900 text-lg font-medium">{{ $peminjaman->purpose }}</p>
+                        </div>
                     </div>
 
                     <!-- Status -->
@@ -113,10 +121,10 @@
                         <label class="text-sm font-semibold text-gray-700">Status Saat Ini</label>
                         <p class="text-gray-900 mt-2">
                             @switch($peminjaman->status_peminjaman)
-                                @case('pending')
+                                @case('belum_disetujui')
                                     <span class="px-4 py-2 text-sm font-semibold text-amber-700 bg-amber-100 rounded-full">Menunggu Persetujuan</span>
                                     @break
-                                @case('approved')
+                                @case('disetujui')
                                     <span class="px-4 py-2 text-sm font-semibold text-green-700 bg-green-100 rounded-full">Sudah Disetujui</span>
                                     @break
                                 @case('rejected')
@@ -127,17 +135,17 @@
                     </div>
 
                     <!-- Action Form -->
-                    @if($peminjaman->status_peminjaman === 'pending')
+                    @if($peminjaman->status_peminjaman === 'belum_disetujui')
                         <form action="{{ route('petugas.peminjaman.update', $peminjaman->id_peminjaman) }}" method="POST" class="space-y-6">
                             @csrf
                             @method('PUT')
 
                             <div>
                                 <label for="status_peminjaman" class="block text-sm font-semibold text-gray-700 mb-2">Keputusan Persetujuan</label>
-                                <select id="status_peminjaman" name="status_peminjaman" class="w-full rounded-lg border-gray-300 focus:border-purple-500 focus:ring-purple-500 p-3 border" required>
+                                <select id="status_peminjaman" name="status_peminjaman" class="w-full rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 p-3" required>
                                     <option value="">-- Pilih Keputusan --</option>
-                                    <option value="approved">Setujui Peminjaman</option>
-                                    <option value="rejected">Tolak Peminjaman</option>
+                                    <option value="disetujui">✓ Setujui Peminjaman</option>
+                                    <option value="rejected">✗ Tolak Peminjaman</option>
                                 </select>
                                 @error('status_peminjaman')
                                     <span class="text-red-600 text-sm">{{ $message }}</span>
@@ -146,14 +154,14 @@
 
                             <div>
                                 <label for="catatan" class="block text-sm font-semibold text-gray-700 mb-2">Catatan (Opsional)</label>
-                                <textarea id="catatan" name="catatan" rows="4" class="w-full rounded-lg border border-gray-300 focus:border-purple-500 focus:ring-purple-500 p-3" placeholder="Masukkan catatan atau alasan..."></textarea>
+                                <textarea id="catatan" name="catatan" rows="4" class="w-full rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-blue-500 p-3" placeholder="Masukkan catatan atau alasan..."></textarea>
                                 @error('catatan')
                                     <span class="text-red-600 text-sm">{{ $message }}</span>
                                 @enderror
                             </div>
 
                             <div class="flex gap-4">
-                                <button type="submit" class="px-6 py-3 bg-purple-400 text-white rounded-lg hover:bg-purple-500 transition font-semibold">
+                                <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold">
                                     Simpan Keputusan
                                 </button>
                                 <a href="{{ route('petugas.peminjaman.index') }}" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold">

@@ -6,17 +6,17 @@
     <title>Dashboard - Praukk Sarpras</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
+<body class="bg-gradient-to-br from-blue-50 via-blue-50 to-yellow-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar -->
         @include('components.sidebar-peminjam')
 
         <!-- Main Content -->
-        <main class="flex-1 overflow-auto">
+        <main class="ml-64 flex-1 overflow-auto">
             <div class="p-8">
                 <!-- Header -->
                 <div class="mb-8">
-                    <h1 class="text-4xl font-bold text-purple-700">Dashboard</h1>
+                    <h1 class="text-4xl font-bold text-blue-700">Dashboard</h1>
                     <p class="text-gray-600 mt-2">Selamat datang, {{ Auth::user()->name }}</p>
                 </div>
 
@@ -81,7 +81,7 @@
                     <div class="bg-white rounded-lg shadow-sm p-6">
                         <div class="flex justify-between items-center mb-6">
                             <h3 class="text-lg font-bold text-gray-900">Peminjaman Terbaru</h3>
-                            <a href="{{ route('peminjam.riwayat-peminjaman') }}" class="text-purple-600 hover:text-purple-700 text-sm font-semibold">Lihat Semua</a>
+                            <a href="{{ route('peminjam.riwayat-peminjaman') }}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold">Lihat Semua</a>
                         </div>
                         <div class="space-y-3">
                             @if($peminjamanTerbaru->count() > 0)
@@ -93,19 +93,19 @@
                                                 <p class="text-sm text-gray-600">{{ $item->alat->category->nama_kategori ?? 'N/A' }}</p>
                                             </div>
                                             <span class="px-2 py-1 text-xs font-semibold rounded-full 
-                                                @if($item->status_peminjaman === 'pending')
+                                                @if($item->status_peminjaman === 'belum_disetujui')
                                                     text-amber-700 bg-amber-100
-                                                @elseif($item->status_peminjaman === 'approved')
+                                                @elseif($item->status_peminjaman === 'disetujui')
                                                     text-green-700 bg-green-100
                                                 @else
                                                     text-red-700 bg-red-100
                                                 @endif
                                             ">
                                                 @switch($item->status_peminjaman)
-                                                    @case('pending')
+                                                    @case('belum_disetujui')
                                                         Menunggu
                                                         @break
-                                                    @case('approved')
+                                                    @case('disetujui')
                                                         Disetujui
                                                         @break
                                                     @case('rejected')
@@ -127,12 +127,12 @@
                     <div class="bg-white rounded-lg shadow-sm p-6">
                         <div class="flex justify-between items-center mb-6">
                             <h3 class="text-lg font-bold text-gray-900">Pengembalian Terbaru</h3>
-                            <a href="{{ route('peminjam.riwayat-pengembalian') }}" class="text-purple-600 hover:text-purple-700 text-sm font-semibold">Lihat Semua</a>
+                            <a href="{{ route('peminjam.riwayat-pengembalian') }}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold">Lihat Semua</a>
                         </div>
                         <div class="space-y-3">
                             @if($pengembalianTerbaru->count() > 0)
                                 @foreach($pengembalianTerbaru as $item)
-                                    <div class="p-4 bg-gradient-to-r from-pink-50 to-pink-100 rounded border border-pink-200 hover:border-pink-400 transition">
+                                    <div class="p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded border border-yellow-200 hover:border-yellow-400 transition">
                                         <div class="flex justify-between items-start mb-2">
                                             <div>
                                                 <p class="font-semibold text-gray-900">{{ $item->peminjaman->alat->nama_alat }}</p>

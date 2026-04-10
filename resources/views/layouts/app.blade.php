@@ -32,5 +32,7 @@
                 {{ $slot }}
             </main>
         </div>
+        @include('layouts.partials.alerts')
+        @include('layouts.partials.confirm-scripts')
     </body>
 </html>

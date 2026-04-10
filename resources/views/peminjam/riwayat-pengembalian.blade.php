@@ -6,17 +6,17 @@
     <title>Riwayat Pengembalian - Praukk Sarpras</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
+<body class="bg-gradient-to-br from-blue-50 via-blue-50 to-yellow-50 min-h-screen">
     <div class="flex h-screen">
         <!-- Sidebar -->
         @include('components.sidebar-peminjam')
 
         <!-- Main Content -->
-        <main class="flex-1 overflow-auto">
+        <main class="ml-64 flex-1 overflow-auto">
             <div class="p-8">
                 <!-- Header -->
                 <div class="mb-6">
-                    <h2 class="text-3xl font-bold text-purple-700">Riwayat Pengembalian</h2>
+                    <h2 class="text-3xl font-bold text-blue-700">Riwayat Pengembalian</h2>
                     <p class="text-gray-600 mt-2">Lihat semua data pengembalian dan denda Anda</p>
                 </div>
 
@@ -25,14 +25,14 @@
                     @if($pengembalian->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-purple-100 border-b border-purple-200">
+                                <thead class="bg-blue-100 border-b border-blue-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">ID</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Alat</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Tgl Kembali</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kondisi</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Denda</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Status</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">ID</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Alat</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Tgl Kembali</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Kondisi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Denda</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
@@ -74,8 +74,13 @@
                             </table>
                         </div>
 
+                        <!-- Pagination -->
+                        <div class="px-8 py-4 border-t border-gray-200">
+                            {{ $pengembalian->links() }}
+                        </div>
+
                         <!-- Summary -->
-                        <div class="px-8 py-6 bg-gradient-to-r from-red-50 to-red-100 border-t border-red-200">
+                        <div class="px-8 py-6 bg-gradient-to-r from-yellow-50 to-yellow-100 border-t border-yellow-200">
                             <p class="text-gray-700 font-semibold">Total Denda: <span class="text-red-700 text-lg">Rp {{ number_format($pengembalian->sum('denda'), 0, ',', '.') }}</span></p>
                         </div>
 

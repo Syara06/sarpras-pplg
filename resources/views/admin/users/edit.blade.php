@@ -6,88 +6,79 @@
     <title>Edit User - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50">
+<body class="bg-[#F8F7FF] min-h-screen font-sans antialiased">
     <div class="flex h-screen">
-        <!-- Sidebar Component -->
         @include('components.sidebar')
 
-        <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
-            <!-- Top Bar -->
-            <div class="bg-white border-b border-gray-200">
-                <div class="px-8 py-6 flex justify-between items-center">
+            <!-- Header yang lebih bersih -->
+            <div class="bg-white border-b border-gray-100">
+                <div class="px-10 py-8 flex justify-between items-center">
                     <div>
-                        <h1 class="text-3xl font-bold text-gray-900">Edit User</h1>
+                        <h1 class="text-2xl font-bold text-slate-800">Manajemen <span class="text-[#CDC1FF]">User</span></h1>
+                        <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest font-semibold">Dashboard / Edit User</p>
                     </div>
-                    <div class="flex items-center gap-4">
-                        <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                    <div class="flex items-center gap-4 bg-[#F8F7FF] px-4 py-2 rounded-2xl border border-gray-100">
+                        <div class="text-right">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase leading-none mb-1">Admin</p>
+                            <p class="text-sm font-bold text-slate-700">{{ Auth::user()->name }}</p>
+                        </div>
+                        <div class="w-10 h-10 bg-[#CDC1FF] rounded-xl flex items-center justify-center shadow-sm text-white font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Content Area -->
-            <div class="p-8">
-                <!-- Form Card -->
-                <div class="max-w-2xl bg-white rounded-lg shadow-sm">
-                    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
-                        <h2 class="text-xl font-bold text-white">Form Edit User</h2>
+            <div class="p-10 flex justify-center">
+                <!-- Card Utama yang Lebih Rapi -->
+                <div class="w-full max-w-6xl bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
+                    
+                    <!-- Header Form Minimalis -->
+                    <div class="px-10 pt-10 pb-6 flex items-center gap-5">
+                        <div class="w-12 h-12 bg-[#F8F7FF] rounded-2xl flex items-center justify-center text-[#CDC1FF]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Edit Pengguna</h2>
+                            <p class="text-slate-400 text-xs">Ubah nama pengguna dan role</p>
+                        </div>
                     </div>
 
-                    <form action="{{ route('admin.users.update', $user->id) }}" method="POST" class="p-8 space-y-6">
+                    <form action="{{ route('admin.users.update', $user->id) }}" method="POST" class="px-10 pb-10 space-y-8">
                         @csrf
                         @method('PUT')
 
-                        <!-- Name -->
-                        <div>
-                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Nama <span class="text-red-500">*</span></label>
-                            <input type="text" name="name" id="name" value="{{ old('name', $user->name) }}" 
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 @error('name') border-red-500 @enderror"
-                                   placeholder="Masukkan nama user">
-                            @error('name')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
+                        <!-- Grid Input Data Utama -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label for="name" class="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Nama Pengguna</label>
+                                <input type="text" name="name" id="name" value="{{ old('name', $user->name) }}" required
+                                    class="w-full px-5 py-3.5 bg-[#F8F7FF] border border-transparent rounded-2xl focus:bg-white focus:border-[#CDC1FF] focus:ring-0 transition-all font-semibold text-slate-700"
+                                    placeholder="Nama pengguna">
+                                @error('name') <p class="text-red-400 text-[10px] font-bold mt-1 ml-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div class="space-y-2">
+                                <label for="role" class="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Role</label>
+                                <select name="role" id="role" required
+                                    class="w-full px-5 py-3.5 bg-[#F8F7FF] border border-transparent rounded-2xl focus:bg-white focus:border-[#CDC1FF] focus:ring-0 transition-all font-semibold text-slate-700">
+                                    <option value="">-- Pilih Role --</option>
+                                    <option value="admin" @selected(old('role', $user->role) == 'admin')>Admin</option>
+                                    <option value="petugas" @selected(old('role', $user->role) == 'petugas')>Petugas</option>
+                                    <option value="peminjam" @selected(old('role', $user->role) == 'peminjam')>Peminjam</option>
+                                </select>
+                                @error('role') <p class="text-red-400 text-[10px] font-bold mt-1 ml-1">{{ $message }}</p> @enderror
+                            </div>
                         </div>
 
-                        <!-- Email -->
-                        <div>
-                            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email <span class="text-red-500">*</span></label>
-                            <input type="email" name="email" id="email" value="{{ old('email', $user->email) }}"
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 @error('email') border-red-500 @enderror"
-                                   placeholder="Masukkan email user">
-                            @error('email')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Password -->
-                        <div>
-                            <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Password <span class="text-gray-400 text-xs">(Kosongkan jika tidak ingin mengubah)</span></label>
-                            <input type="password" name="password" id="password"
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 @error('password') border-red-500 @enderror"
-                                   placeholder="Masukkan password baru (minimal 8 karakter)">
-                            @error('password')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Password Confirmation -->
-                        <div>
-                            <label for="password_confirmation" class="block text-sm font-semibold text-gray-700 mb-2">Konfirmasi Password</label>
-                            <input type="password" name="password_confirmation" id="password_confirmation"
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                   placeholder="Konfirmasi password baru">
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="flex gap-4 pt-6 border-t border-gray-200">
-                            <a href="{{ route('admin.users.index') }}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium">
+                        <!-- Tombol Aksi yang Proporsional -->
+                        <div class="flex items-center gap-4 pt-6 border-t border-gray-50">
+                            <a href="{{ route('admin.users.index') }}" class="flex-1 py-4 text-slate-400 text-center rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50 transition-all">
                                 Batal
                             </a>
-                            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
-                                Perbarui User
+                            <button type="submit" class="flex-[1.5] py-4 bg-[#CDC1FF] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-[#CDC1FF]/20 hover:bg-[#b8abff] transition-all">
+                                Simpan Perubahan
                             </button>
                         </div>
                     </form>

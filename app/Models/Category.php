@@ -11,6 +11,12 @@ class Category extends Model
         'name',
     ];
 
+    // Accessor untuk kompatibilitas dengan view yang pakai nama_kategori
+    public function getNamaKategoriAttribute()
+    {
+        return $this->name;
+    }
+
     /**
      * Get the tools for this category.
      */

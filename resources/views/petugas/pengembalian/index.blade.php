@@ -14,7 +14,7 @@
         <!-- Main Content -->
         <main class="ml-64 flex-1 overflow-auto">
             <!-- Top Bar -->
-            <div class="bg-gradient-to-r from-purple-100 to-blue-100 border-b border-gray-200">
+            <div class="bg-gradient-to-r from-blue-100 to-blue-100 border-b border-gray-200">
                 <div class="px-8 py-6">
                     <h1 class="text-3xl font-bold text-gray-900">Daftar Pengembalian</h1>
                 </div>
@@ -44,25 +44,29 @@
                     @if($pengembalian->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-purple-100 border-b border-purple-200">
+                                <thead class="bg-blue-100 border-b border-blue-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">ID</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">User</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Alat</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Tgl Kembali Aktual</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kondisi</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Denda</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Status</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aksi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">No</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">ID Alat</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Nama</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Alat</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Tgl Kembali Aktual</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Petugas</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Kondisi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Denda</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Status</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
                                     @foreach($pengembalian as $item)
                                         <tr class="hover:bg-gray-50 transition">
-                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">#{{ $item->id_pengembalian }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ ($pengembalian->currentPage() - 1) * $pengembalian->perPage() + $loop->iteration }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ $item->peminjaman->id_alat ?? '-' }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900">{{ $item->peminjaman->user->name }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-600">{{ $item->peminjaman->alat->nama_alat }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-600">{{ $item->tgl_kembali_aktual->format('d M Y') }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-600">{{ $item->user->name ?? 'Sistem' }}</td>
                                             <td class="px-8 py-4 text-sm">
                                                 @switch($item->kondisi_alat)
                                                     @case('baik')
@@ -91,17 +95,22 @@
                                                 @endswitch
                                             </td>
                                             <td class="px-8 py-4 text-sm">
-                                                <a href="{{ route('petugas.pengembalian.approve', $item->id_pengembalian) }}" class="px-3 py-1 bg-blue-200 text-blue-700 rounded hover:bg-blue-300 transition text-xs font-semibold">
-                                                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <a href="{{ route('petugas.pengembalian.approve', $item->id_pengembalian) }}" class="px-3 py-1 bg-blue-200 text-blue-700 rounded hover:bg-blue-300 transition text-xs font-semibold inline-flex items-center gap-2">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                     </svg>
-                                                    Tinjau
+                                                    Tinjau Kembali
                                                 </a>
                                             </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="px-8 py-4 border-t border-gray-200">
+                            {{ $pengembalian->links() }}
                         </div>
                     @else
                         <div class="px-8 py-16 text-center">

@@ -17,11 +17,11 @@
             <div class="bg-white border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
-                        <h1 class="text-3xl font-bold text-gray-900">Tambah Alat</h1>
+                        <h1 class="text-3xl font-bold text-gray-900">Form<span class="text-[#65C18C]"> Tambah Alat</span></h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-[#BFECFF] rounded-full flex items-center justify-center text-gray-700 font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -30,144 +30,84 @@
 
             <!-- Content Area -->
             <div class="p-8">
-                <!-- Form Title -->
-                <div class="mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">Form Tambah Alat Baru</h2>
-                </div>
+                <!-- Form Card (Gak Full Layar - max-w-2xl) -->
+                <div class="max-w-2xl bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                    <!-- Header Form pakai gradasi ungu-biru pastel sesuai contohmu -->
+                    <div class="bg-gradient-to-r from-[#B7B1F2] to-[#FDB7EA] px-8 py-6">
+                        <h2 class="text-xl font-bold text-white">Isi Form di Bawah Ini</h2>
+                    </div>
 
-                <!-- Form -->
-                <div class="bg-white rounded-lg shadow-sm p-8 max-w-2xl">
-                    <form action="{{ route('admin.tools.store') }}" method="POST" class="space-y-6">
+                    <form action="{{ route('admin.tools.store') }}" method="POST" class="p-8 space-y-6">
                         @csrf
-
-                        <!-- Kode Alat -->
-                        <div>
-                            <label for="code" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Kode Alat <span class="text-red-500">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                id="code" 
-                                name="code" 
-                                value="{{ old('code') }}"
-                                placeholder="Contoh: ALT001" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('code') border-red-500 @enderror"
-                                required
-                            >
-                            @error('code')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
-                        </div>
 
                         <!-- Nama Alat -->
                         <div>
-                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Nama Alat <span class="text-red-500">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                id="name" 
-                                name="name" 
-                                value="{{ old('name') }}"
-                                placeholder="Contoh: Kamera DSLR" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('name') border-red-500 @enderror"
-                                required
-                            >
+                            <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Nama Alat <span class="text-red-400">*</span></label>
+                            <input type="text" name="name" id="name" value="{{ old('name') }}" 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF] @error('name') border-red-400 @enderror"
+                                   placeholder="Masukkan nama alat">
                             @error('name')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
+                                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Kode Alat -->
+                        <div>
+                            <label for="code" class="block text-sm font-semibold text-gray-700 mb-2">Kode Alat <span class="text-red-400">*</span></label>
+                            <input type="text" name="code" id="code" value="{{ old('code') }}"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF] @error('code') border-red-400 @enderror"
+                                   placeholder="Contoh: ALT-001">
+                            @error('code')
+                                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <!-- Kategori -->
                         <div>
-                            <label for="category_id" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Kategori
-                            </label>
-                            <select 
-                                id="category_id" 
-                                name="category_id" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('category_id') border-red-500 @enderror"
-                            >
-                                <option value="">-- Pilih Kategori (Opsional) --</option>
+                            <label for="category_id" class="block text-sm font-semibold text-gray-700 mb-2">Kategori Alat</label>
+                            <select name="category_id" id="category_id" 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF] bg-white">
+                                <option value="">-- Pilih Kategori --</option>
                                 @foreach($categories as $category)
                                     <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                         {{ $category->name }}
                                     </option>
                                 @endforeach
                             </select>
-                            @error('category_id')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
                         </div>
 
-                        <!-- Stok -->
-                        <div>
-                            <label for="stock" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Stok <span class="text-red-500">*</span>
-                            </label>
-                            <input 
-                                type="number" 
-                                id="stock" 
-                                name="stock" 
-                                value="{{ old('stock', 0) }}"
-                                min="0"
-                                placeholder="0" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('stock') border-red-500 @enderror"
-                                required
-                            >
-                            @error('stock')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Kondisi -->
-                        <div>
-                            <label for="condition" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Kondisi <span class="text-red-500">*</span>
-                            </label>
-                            <select 
-                                id="condition" 
-                                name="condition" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('condition') border-red-500 @enderror"
-                                required
-                            >
-                                <option value="">-- Pilih Kondisi --</option>
-                                <option value="Baik" {{ old('condition') === 'Baik' ? 'selected' : '' }}>Baik</option>
-                                <option value="Rusak" {{ old('condition') === 'Rusak' ? 'selected' : '' }}>Rusak</option>
-                                <option value="Diperbaiki" {{ old('condition') === 'Diperbaiki' ? 'selected' : '' }}>Diperbaiki</option>
-                            </select>
-                            @error('condition')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
+                        <!-- Stok & Kondisi (Grid 2 Kolom) -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="stock" class="block text-sm font-semibold text-gray-700 mb-2">Stok <span class="text-red-400">*</span></label>
+                                <input type="number" name="stock" id="stock" value="{{ old('stock', 0) }}"
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF]" required>
+                            </div>
+                            <div>
+                                <label for="condition" class="block text-sm font-semibold text-gray-700 mb-2">Kondisi <span class="text-red-400">*</span></label>
+                                <select name="condition" id="condition" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF] bg-white">
+                                    <option value="Baik" {{ old('condition') == 'Baik' ? 'selected' : '' }}>Baik</option>
+                                    <option value="Rusak" {{ old('condition') == 'Rusak' ? 'selected' : '' }}>Rusak</option>
+                                    <option value="Diperbaiki" {{ old('condition') == 'Diperbaiki' ? 'selected' : '' }}>Diperbaiki</option>
+                                </select>
+                            </div>
                         </div>
 
                         <!-- Deskripsi -->
                         <div>
-                            <label for="description" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Deskripsi
-                            </label>
-                            <textarea 
-                                id="description" 
-                                name="description" 
-                                rows="4"
-                                placeholder="Masukkan deskripsi alat (opsional)" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('description') border-red-500 @enderror"
-                            >{{ old('description') }}</textarea>
-                            @error('description')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
+                            <label for="description" class="block text-sm font-semibold text-gray-700 mb-2">Deskripsi</label>
+                            <textarea name="description" id="description" rows="3"
+                                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF]"
+                                      placeholder="Keterangan tambahan alat...">{{ old('description') }}</textarea>
                         </div>
 
-                        <!-- Buttons -->
-                        <div class="flex gap-4 pt-4">
-                            <a href="{{ route('admin.tools.index') }}" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-medium">
+                        <!-- Action Buttons -->
+                        <div class="flex gap-4 pt-6 border-t border-gray-100">
+                            <a href="{{ route('admin.tools.index') }}" class="px-6 py-2 border border-gray-300 text-gray-500 rounded-lg hover:bg-gray-50 transition font-medium">
                                 Batal
                             </a>
-                            <button 
-                                type="submit" 
-                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
-                            >
-                                Simpan
+                            <button type="submit" class="px-6 py-2 bg-[#D78FEE] text-white rounded-lg hover:bg-[#9B5DE0] transition font-bold shadow-sm">
+                                Simpan Alat
                             </button>
                         </div>
                     </form>

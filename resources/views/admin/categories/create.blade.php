@@ -17,11 +17,11 @@
             <div class="bg-white border-b border-gray-200">
                 <div class="px-8 py-6 flex justify-between items-center">
                     <div>
-                        <h1 class="text-3xl font-bold text-gray-900">Tambah Kategori</h1>
+                        <h1 class="text-3xl font-bold text-gray-900">Form<span class="text-[#65C18C]"> Tambah Kategori</span></h1>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-gray-600 font-medium">{{ Auth::user()->name }}</span>
-                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-10 h-10 bg-[#BFECFF] rounded-full flex items-center justify-center text-gray-700 font-bold">
                             {{ substr(Auth::user()->name, 0, 1) }}
                         </div>
                     </div>
@@ -30,78 +30,93 @@
 
             <!-- Content Area -->
             <div class="p-8">
-                <div class="mb-6">
-                    <h2 class="text-2xl font-bold text-gray-900">Form Tambah Kategori Baru</h2>
-                </div>
+                <!-- Form Card (Compact) -->
+                <div class="max-w-2xl bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                    
+                    <!-- Header Form Gradasi -->
+                    <div class="bg-gradient-to-r from-[#B7B1F2] to-[#FDB7EA] px-8 py-6">
+                        <h2 class="text-xl font-bold text-white">Isi Form di Bawah Ini</h2>
+                    </div>
 
-                <div class="bg-white rounded-lg shadow-sm p-8 max-w-3xl">
-                    <form action="{{ route('admin.categories.store') }}" method="POST" class="space-y-6">
+                    <form action="{{ route('admin.categories.store') }}" method="POST" class="p-8 space-y-6">
                         @csrf
 
                         <!-- Nama Kategori -->
                         <div>
                             <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">
-                                Nama Kategori <span class="text-red-500">*</span>
+                                Nama Kategori <span class="text-red-400">*</span>
                             </label>
                             <input 
                                 type="text" 
                                 id="name" 
                                 name="name" 
                                 value="{{ old('name') }}"
-                                placeholder="Contoh: Fotografi, Audio, Proyeksi" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition @error('name') border-red-500 @enderror"
+                                placeholder="Contoh: Elektronik, Alat Berat, Musik" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#CDC1FF] @error('name') border-red-400 @enderror"
                                 required
                             >
                             @error('name')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
+                                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <!-- Pilih Alat -->
+                        <!-- Pilih Alat (Checkbox List) -->
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">
-                                Tambahkan Alat ke Kategori (Opsional)
+                                Hubungkan dengan Alat (Opsional)
                             </label>
-                            <p class="text-xs text-gray-600 mb-3">Pilih alat-alat yang ingin dimasukkan ke kategori ini</p>
                             
                             @if($tools->count() > 0)
-                                <div class="space-y-2 max-h-64 overflow-y-auto border border-gray-300 rounded-lg p-4">
+                                <div class="space-y-2 max-h-64 overflow-y-auto border border-gray-100 rounded-lg p-4 bg-gray-50">
                                     @foreach($tools as $tool)
-                                        <label class="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
+                                        <label class="flex items-center p-2 cursor-pointer group hover:bg-white rounded-lg transition">
                                             <input 
                                                 type="checkbox" 
                                                 name="tools[]" 
                                                 value="{{ $tool->id }}"
-                                                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                                                class="w-4 h-4 text-[#D78FEE] border-gray-300 rounded focus:ring-[#D78FEE]"
                                                 {{ in_array($tool->id, old('tools', [])) ? 'checked' : '' }}
                                             >
-                                            <span class="ml-3 text-sm text-gray-700">
-                                                <strong>{{ $tool->name }}</strong> 
-                                                <span class="text-gray-500">({{ $tool->code }})</span>
+                                            <span class="ml-3 text-sm text-gray-600 group-hover:text-gray-900 transition flex-1">
+                                                <span class="font-medium">{{ $tool->name }}</span>
+                                                <span class="text-gray-400 text-xs ml-2">({{ $tool->code }})</span>
                                             </span>
+                                            {{-- Tampilkan kategori yang sudah ada --}}
+                                            @if($tool->category)
+                                                <span class="ml-2 px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-medium">
+                                                    {{ $tool->category->name }}
+                                                </span>
+                                            @else
+                                                <span class="ml-2 px-2 py-1 bg-gray-200 text-gray-600 text-xs rounded font-medium">
+                                                    Belum ada kategori
+                                                </span>
+                                            @endif
                                         </label>
                                     @endforeach
                                 </div>
+                                
+                                {{-- Info Box --}}
+                                <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                    <p class="text-xs text-blue-700">
+                                        💡 <strong>Tips:</strong> Alat yang sudah ada kategori dapat dipindahkan ke kategori baru. Cukup pilih alat yang ingin diubah, dan kategori lamanya akan diganti otomatis.
+                                    </p>
+                                </div>
                             @else
-                                <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center">
-                                    <p class="text-gray-600 text-sm">Tidak ada alat yang tersedia untuk ditambahkan</p>
+                                <div class="p-4 bg-gray-50 border border-dashed border-gray-200 rounded-lg text-center">
+                                    <p class="text-gray-400 text-xs">Belum ada data alat tersedia</p>
                                 </div>
                             @endif
-                            @error('tools')
-                                <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                            @enderror
                         </div>
 
-                        <!-- Buttons -->
-                        <div class="flex gap-4 pt-4">
-                            <a href="{{ route('admin.categories.index') }}" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-medium">
+                        <!-- Action Buttons -->
+                        <div class="flex gap-4 pt-6 border-t border-gray-100">
+                            <a href="{{ route('admin.categories.index') }}" 
+                               class="px-6 py-2 border border-gray-300 text-gray-500 rounded-lg hover:bg-gray-50 transition font-medium text-sm">
                                 Batal
                             </a>
-                            <button 
-                                type="submit" 
-                                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
-                            >
-                                Simpan
+                            <button type="submit" 
+                                    class="px-6 py-2 bg-[#D78FEE] text-white rounded-lg hover:bg-[#9B5DE0] transition font-bold shadow-sm text-sm">
+                                Simpan Kategori
                             </button>
                         </div>
                     </form>
@@ -109,5 +124,7 @@
             </div>
         </main>
     </div>
+    @include('layouts.partials.alerts')
+    @include('layouts.partials.confirm-scripts')
 </body>
 </html>

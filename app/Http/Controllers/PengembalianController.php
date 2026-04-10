@@ -11,7 +11,7 @@ class PengembalianController extends Controller
 {
     public function index()
     {
-        $pengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat', 'user')->get();
+        $pengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat', 'user')->paginate(15);
         return view('admin.pengembalian.index', compact('pengembalian'));
     }
 

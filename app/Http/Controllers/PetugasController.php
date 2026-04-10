@@ -4,33 +4,68 @@ namespace App\Http\Controllers;
 
 use App\Models\Peminjaman;
 use App\Models\Pengembalian;
+use App\Models\ToolStockLog;
+use App\Models\Tool;
+use App\Models\Category;
 use Illuminate\Http\Request;
+use PDF;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\LaporanStokExport;
+use App\Exports\LaporanPeminjamanExport;
+use App\Exports\LaporanPengembalianExport;
 
 class PetugasController extends Controller
 {
     public function dashboard()
     {
-        $totalPeminjamanMenunggu = Peminjaman::where('status_peminjaman', 'pending')->count();
+        $totalPeminjamanMenunggu = Peminjaman::where('status_peminjaman', 'belum_disetujui')->count();
         $totalPengembalianMenunggu = Pengembalian::where('status_pengembalian', 'pending')->count();
         
-        return view('petugas.dashboard', compact('totalPeminjamanMenunggu', 'totalPengembalianMenunggu'));
+        // Get recent data
+        $recentPeminjaman = Peminjaman::with('user', 'alat')
+            ->latest('tgl_pinjam')
+            ->limit(5)
+            ->get();
+        
+        $recentPengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat')
+            ->latest('tgl_kembali_aktual')
+            ->limit(5)
+            ->get();
+        
+        // Get this month statistics
+        $bulanIni = now()->startOfMonth();
+        $peminjamanBulanIni = Peminjaman::whereDate('tgl_pinjam', '>=', $bulanIni)->count();
+        $pengembalianBulanIni = Pengembalian::whereDate('tgl_kembali_aktual', '>=', $bulanIni)->count();
+        
+        return view('petugas.dashboard', compact(
+            'totalPeminjamanMenunggu',
+            'totalPengembalianMenunggu',
+            'recentPeminjaman',
+            'recentPengembalian',
+            'peminjamanBulanIni',
+            'pengembalianBulanIni'
+        ));
     }
 
     public function peminjamanIndex()
     {
-        $peminjaman = Peminjaman::with('user', 'alat')->get();
+        $peminjaman = Peminjaman::with('user', 'alat')
+            ->whereIn('status_peminjaman', ['belum_disetujui', 'disetujui'])
+            ->latest('tgl_pinjam')
+            ->paginate(15);
         return view('petugas.peminjaman.index', compact('peminjaman'));
     }
 
     public function peminjamanApprove(Peminjaman $peminjaman)
     {
+        $peminjaman->load('user', 'alat', 'alat.category');
         return view('petugas.peminjaman.approve', compact('peminjaman'));
     }
 
     public function peminjamanUpdate(Request $request, Peminjaman $peminjaman)
     {
         $validated = $request->validate([
-            'status_peminjaman' => 'required|in:approved,rejected',
+            'status_peminjaman' => 'required|in:disetujui,rejected',
             'catatan' => 'nullable|string',
         ]);
 
@@ -42,7 +77,7 @@ class PetugasController extends Controller
 
     public function pengembalianIndex()
     {
-        $pengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat', 'user')->get();
+        $pengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat', 'user')->paginate(15);
         return view('petugas.pengembalian.index', compact('pengembalian'));
     }
 
@@ -55,66 +90,322 @@ class PetugasController extends Controller
     {
         $validated = $request->validate([
             'status_pengembalian' => 'required|in:approved,rejected',
-            'catatan' => 'nullable|string',
+            'kondisi_alat' => 'required|in:baik,rusak_ringan,rusak_berat,hilang',
+            'denda' => 'required|numeric|min:0',
+            'catatan_petugas' => 'nullable|string|max:500',
         ]);
 
-        $pengembalian->update($validated);
+        // Update pengembalian with kondisi and denda
+        $pengembalian->update([
+            'kondisi_alat' => $validated['kondisi_alat'],
+            'denda' => $validated['denda'],
+            'status_pengembalian' => $validated['status_pengembalian'],
+        ]);
+
+        // If approved, update peminjaman status to 'returned'
+        if ($validated['status_pengembalian'] === 'approved') {
+            $pengembalian->peminjaman->update([
+                'status_peminjaman' => 'returned'
+            ]);
+        }
 
         return redirect()->route('petugas.pengembalian.index')
             ->with('success', 'Status pengembalian berhasil diperbarui');
     }
 
+    // ========== LAPORAN ==========
+
     public function laporanIndex()
     {
-        $peminjaman = Peminjaman::with('user', 'alat')->get();
-        $pengembalian = Pengembalian::with('peminjaman.user', 'peminjaman.alat')->get();
-        
-        return view('petugas.laporan.index', compact('peminjaman', 'pengembalian'));
+        return view('petugas.laporan.index');
     }
 
-    public function laporanGenerate(Request $request)
+        public function index()
+    {
+        return redirect()->route('petugas.laporan.stok');
+    }
+
+    // LAPORAN PEMINJAMAN
+    public function laporanPeminjaman(Request $request)
+    {
+        $query = Peminjaman::with('user', 'alat');
+
+        // Filter tanggal
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_pinjam', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_pinjam', '<=', $request->sampai_tanggal);
+        }
+
+        // Filter status
+        if ($request->filled('status')) {
+            $query->where('status_peminjaman', $request->status);
+        }
+
+        $peminjaman = $query->latest('tgl_pinjam')->paginate(20);
+
+        return view('petugas.laporan.peminjaman', compact('peminjaman'));
+    }
+
+    public function laporanPeminjamanPdf(Request $request)
+    {
+        $query = Peminjaman::with('user', 'alat');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_pinjam', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_pinjam', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('status')) {
+            $query->where('status_peminjaman', $request->status);
+        }
+
+        $peminjaman = $query->latest('tgl_pinjam')->get();
+        $filters = $request->only(['dari_tanggal', 'sampai_tanggal', 'status']);
+
+        $pdf = PDF::loadView('petugas.laporan.peminjaman-pdf', compact('peminjaman', 'filters'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Laporan-Peminjaman-' . date('Y-m-d') . '.pdf');
+    }
+
+    // LAPORAN PENGEMBALIAN
+    public function laporanPengembalian(Request $request)
+    {
+        $query = Pengembalian::with('peminjaman.user', 'peminjaman.alat');
+
+        // Filter tanggal
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '<=', $request->sampai_tanggal);
+        }
+
+        // Filter status
+        if ($request->filled('status_pengembalian')) {
+            $query->where('status_pengembalian', $request->status_pengembalian);
+        }
+
+        // Filter kondisi
+        if ($request->filled('kondisi_alat')) {
+            $query->where('kondisi_alat', $request->kondisi_alat);
+        }
+
+        $pengembalian = $query->latest('tgl_kembali_aktual')->paginate(20);
+        $filters = $request->only(['dari_tanggal', 'sampai_tanggal', 'status_pengembalian', 'kondisi_alat']);
+
+        return view('petugas.laporan.pengembalian', compact('pengembalian', 'filters'));
+    }
+
+    public function laporanPengembalianPdf(Request $request)
+    {
+        $query = Pengembalian::with('peminjaman.user', 'peminjaman.alat');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('status_pengembalian')) {
+            $query->where('status_pengembalian', $request->status_pengembalian);
+        }
+        if ($request->filled('kondisi_alat')) {
+            $query->where('kondisi_alat', $request->kondisi_alat);
+        }
+
+        $pengembalian = $query->latest('tgl_kembali_aktual')->get();
+        $filters = $request->only(['dari_tanggal', 'sampai_tanggal', 'status_pengembalian', 'kondisi_alat']);
+
+        $pdf = PDF::loadView('petugas.laporan.pengembalian-pdf', compact('pengembalian', 'filters'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Laporan-Pengembalian-' . date('Y-m-d') . '.pdf');
+    }
+
+    // LAPORAN STOK ALAT
+    public function laporanStok(Request $request)
+    {
+        $query = ToolStockLog::with('tool.kategori', 'petugas');
+
+        // Filter tanggal
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '<=', $request->sampai_tanggal);
+        }
+
+        // Filter tipe transaksi
+        if ($request->filled('tipe_transaksi')) {
+            $query->where('tipe_transaksi', $request->tipe_transaksi);
+        }
+
+        // Filter kondisi
+        if ($request->filled('kondisi')) {
+            $query->where('kondisi', $request->kondisi);
+        }
+
+        $stok = $query->latest('tanggal_transaksi')->paginate(20);
+        $filters = $request->only(['dari_tanggal', 'sampai_tanggal', 'tipe_transaksi', 'kondisi']);
+
+        return view('petugas.laporan.stok', compact('stok', 'filters'));
+    }
+
+    public function laporanStokPdf(Request $request)
+    {
+        $query = ToolStockLog::with('tool.kategori', 'petugas');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('tipe_transaksi')) {
+            $query->where('tipe_transaksi', $request->tipe_transaksi);
+        }
+        if ($request->filled('kondisi')) {
+            $query->where('kondisi', $request->kondisi);
+        }
+
+        $stok = $query->latest('tanggal_transaksi')->get();
+        $filters = $request->only(['dari_tanggal', 'sampai_tanggal', 'tipe_transaksi', 'kondisi']);
+
+        $pdf = PDF::loadView('petugas.laporan.stok-pdf', compact('stok', 'filters'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Laporan-Stok-' . date('Y-m-d') . '.pdf');
+    }
+
+    // ========== KELOLA ALAT ==========
+
+    public function toolStockIndex()
+    {
+        $tools = Tool::with('category')->paginate(15);
+        
+        return view('petugas.tool-stock.index', compact('tools'));
+    }
+
+    public function toolStockCreate()
+    {
+        $categories = Category::all();
+        return view('petugas.tool-stock.create', compact('categories'));
+    }
+
+    public function toolStockStore(Request $request)
     {
         $validated = $request->validate([
-            'jenis_laporan' => 'required|in:peminjaman,pengembalian,denda',
-            'status' => 'nullable|string',
-            'dari_tanggal' => 'nullable|date',
-            'sampai_tanggal' => 'nullable|date|after_or_equal:dari_tanggal',
+            'code' => 'required|string|max:50|unique:tools,code',
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'stock' => 'required|integer|min:0',
+            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'description' => 'nullable|string|max:1000',
         ]);
 
-        $query = null;
-        $data = [];
+        Tool::create($validated);
 
-        if ($validated['jenis_laporan'] === 'peminjaman') {
-            $query = Peminjaman::with('user', 'alat');
-        } elseif ($validated['jenis_laporan'] === 'pengembalian') {
-            $query = Pengembalian::with('peminjaman.user', 'peminjaman.alat');
-        } elseif ($validated['jenis_laporan'] === 'denda') {
-            $query = Pengembalian::with('peminjaman.user', 'peminjaman.alat')
-                ->where('denda', '>', 0);
-        }
+        return redirect()->route('petugas.tool-stock.index')
+            ->with('success', 'Alat berhasil ditambahkan!');
+    }
 
-        if ($query && isset($validated['dari_tanggal']) && $validated['dari_tanggal']) {
-            if ($validated['jenis_laporan'] === 'peminjaman') {
-                $query->whereDate('tgl_pinjam', '>=', $validated['dari_tanggal']);
-            } else {
-                $query->whereDate('tgl_kembali_aktual', '>=', $validated['dari_tanggal']);
-            }
-        }
+    public function toolStockEdit(Tool $toolStockLog)
+    {
+        $categories = Category::all();
+        return view('petugas.tool-stock.edit', compact('toolStockLog', 'categories'));
+    }
 
-        if ($query && isset($validated['sampai_tanggal']) && $validated['sampai_tanggal']) {
-            if ($validated['jenis_laporan'] === 'peminjaman') {
-                $query->whereDate('tgl_pinjam', '<=', $validated['sampai_tanggal']);
-            } else {
-                $query->whereDate('tgl_kembali_aktual', '<=', $validated['sampai_tanggal']);
-            }
-        }
-
-        $data = $query ? $query->get() : [];
-
-        return view('petugas.laporan.hasil', [
-            'jenis_laporan' => $validated['jenis_laporan'],
-            'data' => $data,
-            'filter' => $validated
+    public function toolStockUpdate(Request $request, Tool $toolStockLog)
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:50|unique:tools,code,' . $toolStockLog->id,
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'stock' => 'required|integer|min:0',
+            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'description' => 'nullable|string|max:1000',
         ]);
+
+        $toolStockLog->update($validated);
+
+        return redirect()->route('petugas.tool-stock.index')
+            ->with('success', 'Alat berhasil diperbarui!');
+    }
+
+    public function toolStockDestroy(Tool $toolStockLog)
+    {
+        $toolStockLog->delete();
+
+        return redirect()->route('petugas.tool-stock.index')
+            ->with('success', 'Alat berhasil dihapus!');
+    }
+
+    // ========== EXCEL EXPORTS ==========
+
+    public function laporanStokExcel(Request $request)
+    {
+        $query = ToolStockLog::with('tool.kategori', 'petugas');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tanggal_transaksi', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('tipe_transaksi')) {
+            $query->where('tipe_transaksi', $request->tipe_transaksi);
+        }
+        if ($request->filled('kondisi')) {
+            $query->where('kondisi', $request->kondisi);
+        }
+
+        $stok = $query->latest('tanggal_transaksi')->get();
+        
+        return Excel::download(new LaporanStokExport($stok), 'Laporan-Stok-' . date('Y-m-d') . '.xlsx');
+    }
+
+    public function laporanPeminjamanExcel(Request $request)
+    {
+        $query = Peminjaman::with('user', 'alat');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_pinjam', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_pinjam', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('status')) {
+            $query->where('status_peminjaman', $request->status);
+        }
+
+        $peminjaman = $query->latest('tgl_pinjam')->get();
+
+        return Excel::download(new LaporanPeminjamanExport($peminjaman), 'Laporan-Peminjaman-' . date('Y-m-d') . '.xlsx');
+    }
+
+    public function laporanPengembalianExcel(Request $request)
+    {
+        $query = Pengembalian::with('peminjaman.user', 'peminjaman.alat', 'user');
+
+        if ($request->filled('dari_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '>=', $request->dari_tanggal);
+        }
+        if ($request->filled('sampai_tanggal')) {
+            $query->whereDate('tgl_kembali_aktual', '<=', $request->sampai_tanggal);
+        }
+        if ($request->filled('status_pengembalian')) {
+            $query->where('status_pengembalian', $request->status_pengembalian);
+        }
+        if ($request->filled('kondisi_alat')) {
+            $query->where('kondisi_alat', $request->kondisi_alat);
+        }
+
+        $pengembalian = $query->latest('tgl_kembali_aktual')->get();
+
+        return Excel::download(new LaporanPengembalianExport($pengembalian), 'Laporan-Pengembalian-' . date('Y-m-d') . '.xlsx');
     }
 }

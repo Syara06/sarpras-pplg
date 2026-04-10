@@ -13,7 +13,7 @@ class ToolController extends Controller
      */
     public function index()
     {
-        $tools = Tool::with('category')->get();
+        $tools = Tool::with('category')->paginate(15);
         return view('admin.tools.index', [
             'tools' => $tools,
         ]);
@@ -90,5 +90,14 @@ class ToolController extends Controller
     {
         $tool->delete();
         return redirect()->route('admin.tools.index')->with('success', 'Alat berhasil dihapus!');
+    }
+
+    /**
+     * Remove tool from a category (nullify category_id).
+     */
+    public function removeFromCategory(Tool $tool)
+    {
+        $tool->update(['category_id' => null]);
+        return redirect()->back()->with('success', 'Alat berhasil dihapus dari kategori!');
     }
 }

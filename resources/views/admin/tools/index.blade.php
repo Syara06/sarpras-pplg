@@ -63,21 +63,21 @@
                     @if($tools->count() > 0)
                         <div class="overflow-x-auto">
                             <table class="w-full">
-                                <thead class="bg-purple-100 border-b border-purple-200">
+                                <thead class="bg-blue-100 border-b border-blue-200">
                                     <tr>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">No</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">No</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kode Alat</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama Alat</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kategori</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kondisi</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Aksi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Kondisi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200">
                                     @foreach($tools as $index => $tool)
                                         <tr class="hover:bg-gray-50 transition">
-                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ $index + 1 }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-medium">{{ ($tools->currentPage() - 1) * $tools->perPage() + $loop->iteration }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900 font-mono">{{ $tool->code }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900">{{ $tool->name }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-600">{{ $tool->category?->name ?? '-' }}</td>
@@ -120,6 +120,11 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="px-8 py-4 border-t border-gray-200">
+                            {{ $tools->links() }}
                         </div>
                     @else
                         <div class="px-8 py-16 text-center">

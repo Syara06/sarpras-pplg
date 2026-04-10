@@ -8,7 +8,7 @@ class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
     protected $primaryKey = 'id_peminjaman';
-    protected $fillable = ['id_user', 'id_alat', 'tgl_pinjam', 'tgl_kembali_direncanakan', 'status_peminjaman'];
+    protected $fillable = ['id_user', 'id_alat', 'tgl_pinjam', 'tgl_kembali_direncanakan', 'status_peminjaman', 'qty', 'purpose'];
     protected $casts = [
         'tgl_pinjam' => 'date',
         'tgl_kembali_direncanakan' => 'date',
