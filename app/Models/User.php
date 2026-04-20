@@ -20,6 +20,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone_number',
         'password',
         'role',
     ];
@@ -33,6 +34,11 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    public function getPhoneAttribute($value)
+    {
+        return $value ?: $this->phone_number;
+    }
 
     /**
      * Get the attributes that should be cast.

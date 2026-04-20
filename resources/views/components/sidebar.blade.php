@@ -3,8 +3,8 @@
     <div class="p-8">
         <!-- Header -->
         <div class="mb-8">
-            <h2 class="text-2xl font-bold mb-1">ADMIN</h2>
-            <h3 class="text-sm font-normal text-blue-100">Management System</h3>
+            <h2 class="text-2xl font-bold mb-1">SIMSAR PPLG</h2>
+            <h3 class="text-sm font-normal text-blue-100">Admin</h3>
         </div>
 
         <!-- Navigation Menu -->
@@ -84,28 +84,17 @@
 </aside>
 
 <!-- SweetAlert Script untuk Logout -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-function loadSweetAlert(callback) {
-    if (typeof Swal !== 'undefined') {
-        callback();
-        return;
-    }
-    var script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
-    script.onload = function() {
-        callback();
-    };
-    document.head.appendChild(script);
-}
-
 function confirmLogout() {
-    loadSweetAlert(function() {
+    // Cek apakah SweetAlert2 tersedia
+    if (typeof Swal !== 'undefined') {
         Swal.fire({
             title: 'Yakin ingin logout?',
             text: "Anda akan keluar dari sistem!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#d33',
+            confirmButtonColor: '#FF3737',
             cancelButtonColor: '#3085d6',
             confirmButtonText: 'Ya, Logout!',
             cancelButtonText: 'Batal'
@@ -114,6 +103,11 @@ function confirmLogout() {
                 document.getElementById('logout-form').submit();
             }
         });
-    });
+    } else {
+        // Fallback ke confirm bawaan jika SweetAlert belum dimuat
+        if (confirm('Yakin ingin logout? Anda akan keluar dari sistem!')) {
+            document.getElementById('logout-form').submit();
+        }
+    }
 }
 </script>

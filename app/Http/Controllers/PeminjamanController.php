@@ -31,16 +31,23 @@ class PeminjamanController extends Controller
             'tgl_kembali_direncanakan' => 'required|date|after_or_equal:tgl_pinjam',
         ]);
 
+        $alat = Tool::find($request->id_alat);
+
+        if (!$alat->checkStock(1)) {
+            return back()->with('error', 'Gagal! Stok alat ini sudah habis.');
+        }
+        $alat->decrementStock(1);
+        $validated['status_peminjaman'] = 'disetujui';
         Peminjaman::create($validated);
 
-        return redirect()->route('admin.peminjaman.index')->with('success', 'Data peminjaman berhasil ditambahkan');
+        return redirect()->route('admin.peminjaman.index')->with('success', 'Peminjaman berhasil dan stok berkurang!');
     }
 
     public function edit(Peminjaman $peminjaman)
     {
         $users = User::all();
-        $alats = Tool::all();
-        return view('admin.peminjaman.edit', compact('peminjaman', 'users', 'alats'));
+        $alat = Tool::all();
+        return view('admin.peminjaman.edit', compact('peminjaman', 'users', 'alat'));
     }
 
     public function update(Request $request, Peminjaman $peminjaman)
@@ -52,6 +59,24 @@ class PeminjamanController extends Controller
             'tgl_kembali_direncanakan' => 'required|date|after_or_equal:tgl_pinjam',
             'status_peminjaman' => 'required|in:belum_disetujui,disetujui,overdue,returned',
         ]);
+
+        if ($peminjaman->status_peminjaman !== 'disetujui' && $request->status_peminjaman === 'disetujui') {
+            $alat = Tool::find($request->id_alat);
+
+            if ($alat && $alat->checkStock(1)) {
+                $alat->decrementStock(1);
+            } else {
+                return back()->with('error', 'Stok alat habis, tidak bisa disetujui!');
+            }
+        }
+
+        // LOGIKA TAMBAHAN: Jika status diubah jadi 'returned' (dikembalikan), stok harus nambah lagi
+        if ($peminjaman->status_peminjaman !== 'returned' && $request->status_peminjaman === 'returned') {
+            $alat = Tool::find($request->id_alat);
+            if ($alat) {
+                $alat->incrementStock(1);
+            }
+        }
 
         $peminjaman->update($validated);
 

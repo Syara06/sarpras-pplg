@@ -49,7 +49,7 @@ class PeminjamController extends Controller
     public function katalog()
     {
         $categories = Category::with('tools')->get();
-        $tools = Tool::with('category')->where('stock', '>', 0)->get();
+        $tools = Tool::with('category')->get();
         
         return view('peminjam.katalog', compact('categories', 'tools'));
     }
@@ -60,7 +60,7 @@ class PeminjamController extends Controller
         $peminjaman = Peminjaman::where('id_user', $user->id)
             ->with('alat', 'alat.category')
             ->latest()
-            ->get();
+            ->paginate(10);
         
         return view('peminjam.riwayat-peminjaman', compact('peminjaman'));
     }
@@ -71,7 +71,7 @@ class PeminjamController extends Controller
         $pengembalian = Pengembalian::where('id_user', $user->id)
             ->with('peminjaman.alat')
             ->latest()
-            ->paginate(15);
+            ->paginate(10);
         
         return view('peminjam.riwayat-pengembalian', compact('pengembalian'));
     }

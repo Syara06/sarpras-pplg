@@ -3,8 +3,8 @@
     <div class="p-8">
         <!-- Header -->
         <div class="mb-8">
-            <h2 class="text-2xl font-bold mb-1">PEMINJAM</h2>
-            <h3 class="text-sm font-normal text-blue-100">Management System</h3>
+            <h2 class="text-2xl font-bold mb-1">SIMSAR PPLG</h2>
+            <h3 class="text-sm font-normal text-blue-100">Peminjam</h3>
         </div>
 
         <!-- Navigation Menu -->

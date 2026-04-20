@@ -119,7 +119,7 @@
                                                     </a>
 
                                                     <!-- Delete Button -->
-                                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus user ini?');">
+                                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="inline" onsubmit="return confirmDeleteWithForm(this, 'Apakah Anda yakin ingin menghapus user ini?');">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 transition text-xs font-semibold" title="Hapus">

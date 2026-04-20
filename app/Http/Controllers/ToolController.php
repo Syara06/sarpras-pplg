@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tool;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ToolController extends Controller
 {
@@ -13,7 +14,7 @@ class ToolController extends Controller
      */
     public function index()
     {
-        $tools = Tool::with('category')->paginate(15);
+        $tools = Tool::with('category')->paginate(10);
         return view('admin.tools.index', [
             'tools' => $tools,
         ]);
@@ -37,10 +38,17 @@ class ToolController extends Controller
             'code' => 'required|string|unique:tools,code',
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'stock' => 'required|integer|min:0',
-            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'stok_baik' => 'required|integer|min:0',
+            'stok_diperbaiki' => 'required|integer|min:0',
+            'stok_rusak' => 'required|integer|min:0',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('tools', 'public');
+            $validated['image'] = $path;
+        }
 
         Tool::create($validated);
 
@@ -73,10 +81,20 @@ class ToolController extends Controller
             'code' => 'required|string|unique:tools,code,' . $tool->id,
             'name' => 'required|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
-            'stock' => 'required|integer|min:0',
-            'condition' => 'required|in:Baik,Rusak,Diperbaiki',
+            'stok_baik' => 'required|integer|min:0',
+            'stok_diperbaiki' => 'required|integer|min:0',
+            'stok_rusak' => 'required|integer|min:0',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($tool->image) {
+                Storage::disk('public')->delete($tool->image);
+            }
+            $path = $request->file('image')->store('tools', 'public');
+            $validated['image'] = $path;
+        }
 
         $tool->update($validated);
 

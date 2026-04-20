@@ -56,8 +56,9 @@
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kode Alat</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama Alat</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kategori</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Kondisi</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok Baik</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok Perbaikan</th>
+                                        <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok Rusak</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
@@ -68,20 +69,9 @@
                                             <td class="px-8 py-4 text-sm text-gray-900 font-mono">{{ $tool->code }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900">{{ $tool->name }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-600">{{ $tool->category?->name ?? '-' }}</td>
-                                            <td class="px-8 py-4 text-sm text-gray-900 font-semibold">{{ $tool->stock }}</td>
-                                            <td class="px-8 py-4 text-sm">
-                                                @switch($tool->condition)
-                                                    @case('Baik')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Baik</span>
-                                                        @break
-                                                    @case('Rusak')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Rusak</span>
-                                                        @break
-                                                    @case('Diperbaiki')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Diperbaiki</span>
-                                                        @break
-                                                @endswitch
-                                            </td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-semibold">{{ $tool->stok_baik }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-semibold">{{ $tool->stok_diperbaiki }}</td>
+                                            <td class="px-8 py-4 text-sm text-gray-900 font-semibold">{{ $tool->stok_rusak }}</td>
                                             <td class="px-8 py-4 text-sm">
                                                 <div class="flex gap-3">
                                                     <!-- Edit Button -->
@@ -92,7 +82,7 @@
                                                     </a>
 
                                                     <!-- Delete Button -->
-                                                    <form action="{{ route('petugas.tool-stock.destroy', $tool->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus alat ini?');">
+                                                    <form action="{{ route('petugas.tool-stock.destroy', $tool->id) }}" method="POST" class="inline" onsubmit="return confirmDeleteWithForm(this, 'Apakah Anda yakin ingin menghapus alat ini?');">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="text-red-600 hover:text-red-700 transition" title="Hapus">

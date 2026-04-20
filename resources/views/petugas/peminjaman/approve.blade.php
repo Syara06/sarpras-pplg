@@ -167,6 +167,7 @@
                                 <a href="{{ route('petugas.peminjaman.index') }}" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition font-semibold">
                                     Batal
                                 </a>
+                                
                             </div>
                         </form>
                     @else

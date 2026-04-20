@@ -8,7 +8,7 @@ class Pengembalian extends Model
 {
     protected $table = 'pengembalian';
     protected $primaryKey = 'id_pengembalian';
-    protected $fillable = ['id_peminjaman', 'id_user', 'tgl_kembali_aktual', 'kondisi_alat', 'denda', 'catatan', 'status_pengembalian'];
+    protected $fillable = ['id_peminjaman', 'id_user', 'tgl_kembali_aktual', 'kondisi_alat', 'denda', 'catatan', 'status_pengembalian', 'metode_pembayaran', 'bukti_pembayaran', 'qris_barcode', 'status_pembayaran'];
     protected $casts = [
         'tgl_kembali_aktual' => 'date',
         'denda' => 'decimal:2',

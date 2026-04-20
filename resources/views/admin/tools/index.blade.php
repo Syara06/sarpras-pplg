@@ -70,7 +70,6 @@
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Nama Alat</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Kategori</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-purple-700 uppercase tracking-wider">Stok</th>
-                                        <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Kondisi</th>
                                         <th class="px-8 py-4 text-left text-xs font-semibold text-blue-700 uppercase tracking-wider">Aksi</th>
                                     </tr>
                                 </thead>
@@ -83,19 +82,6 @@
                                             <td class="px-8 py-4 text-sm text-gray-600">{{ $tool->category?->name ?? '-' }}</td>
                                             <td class="px-8 py-4 text-sm text-gray-900 font-semibold">{{ $tool->stock }}</td>
                                             <td class="px-8 py-4 text-sm">
-                                                @switch($tool->condition)
-                                                    @case('Baik')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Baik</span>
-                                                        @break
-                                                    @case('Rusak')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Rusak</span>
-                                                        @break
-                                                    @case('Diperbaiki')
-                                                        <span class="px-3 py-1 text-xs font-semibold text-amber-700 bg-amber-100 rounded-full">Diperbaiki</span>
-                                                        @break
-                                                @endswitch
-                                            </td>
-                                            <td class="px-8 py-4 text-sm">
                                                 <div class="flex gap-3">
                                                     <!-- Edit Button -->
                                                     <a href="{{ route('admin.tools.edit', $tool->id) }}" class="text-amber-600 hover:text-amber-700 transition" title="Edit">
@@ -105,7 +91,7 @@
                                                     </a>
 
                                                     <!-- Delete Button -->
-                                                    <form action="{{ route('admin.tools.destroy', $tool->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus alat ini?');">
+                                                    <form action="{{ route('admin.tools.destroy', $tool->id) }}" method="POST" class="inline" onsubmit="return confirmDeleteWithForm(this, 'Apakah Anda yakin ingin menghapus alat ini?');">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="text-red-600 hover:text-red-700 transition" title="Hapus">
@@ -120,21 +106,6 @@
                                     @endforeach
                                 </tbody>
                             </table>
-                        </div>
-
-                        <!-- Pagination -->
-                        <div class="px-8 py-4 border-t border-gray-200">
-                            {{ $tools->links() }}
-                        </div>
-                    @else
-                        <div class="px-8 py-16 text-center">
-                            <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
-                            </svg>
-                            <p class="text-gray-600 text-sm mb-4">Tidak ada alat ditemukan</p>
-                            <a href="{{ route('admin.tools.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-block">
-                                Tambah Alat Pertama
-                            </a>
                         </div>
                     @endif
                 </div>

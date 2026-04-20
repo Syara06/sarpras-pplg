@@ -252,15 +252,28 @@ if (typeof module !== 'undefined' && module.exports) {
 
 // Expose to window untuk HTML inline handlers
 if (typeof window !== 'undefined') {
-    window.confirmDelete = confirmDelete;
-    window.confirmLogout = confirmLogout;
-    window.confirmEdit = confirmEdit;
-    window.confirmSubmit = confirmSubmit;
-    window.confirmDeleteWithForm = confirmDeleteWithForm;
-    window.showToast = showToast;
-    window.showSuccess = showSuccess;
-    window.showError = showError;
-    window.showWarning = showWarning;
-    window.showInfo = showInfo;
-    window.waitForSwal = waitForSwal;
+    // Tunggu Swal tersedia sebelum expose functions
+    function exposeToWindow() {
+        window.confirmDelete = confirmDelete;
+        window.confirmLogout = confirmLogout;
+        window.confirmEdit = confirmEdit;
+        window.confirmSubmit = confirmSubmit;
+        window.confirmDeleteWithForm = confirmDeleteWithForm;
+        window.showToast = showToast;
+        window.showSuccess = showSuccess;
+        window.showError = showError;
+        window.showWarning = showWarning;
+        window.showInfo = showInfo;
+        window.waitForSwal = waitForSwal;
+        console.log('✅ SweetAlert Helper functions exposed to window');
+    }
+    
+    // Cek apakah Swal sudah tersedia, jika tidak tunggu
+    if (typeof Swal !== 'undefined') {
+        exposeToWindow();
+    } else {
+        waitForSwal(() => {
+            exposeToWindow();
+        });
+    }
 }
